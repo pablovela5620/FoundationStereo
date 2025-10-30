@@ -41,7 +41,13 @@ if __name__ == '__main__':
     logging.info(f"args:\n{args}")
     logging.info(f"Using pretrained model from {ckpt_dir}")
     model = FoundationStereoOnnx(cfg)
-    ckpt = torch.load(ckpt_dir)
+    try:
+        ckpt = torch.load(ckpt_dir, weights_only=False)
+    except TypeError as exc:
+        if "weights_only" in str(exc):
+            ckpt = torch.load(ckpt_dir)
+        else:
+            raise
     logging.info(f"ckpt global_step:{ckpt['global_step']}, epoch:{ckpt['epoch']}")
     model.load_state_dict(ckpt['model'])
     model.cuda()
@@ -64,4 +70,3 @@ if __name__ == '__main__':
             'disp': {0 : 'batch_size'}
         },
     )
-
